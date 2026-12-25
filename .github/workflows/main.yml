@@ -1,4 +1,4 @@
-name: Build APK
+name: Build APK do ZIP
 on: [push, workflow_dispatch]
 jobs:
   build:
@@ -12,9 +12,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.11.1
-      - run: gradle wrapper --gradle-version 8.11.1
-      - run: ./gradlew assembleDebug --stacktrace
+      - name: Descompactar e compilar
+        run: |
+          unzip -q -o *.zip -d projeto
+          cd "$(dirname "$(find projeto -name settings.gradle.kts | head -n 1)")"
+          gradle wrapper --gradle-version 8.11.1
+          ./gradlew assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: app-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: projeto/**/app/build/outputs/apk/debug/app-debug.apk
